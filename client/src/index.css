@@ -1,0 +1,344 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --pf-bg: #14100d;
+  --pf-surface: #1e1814;
+  --pf-surface-soft: #261f1a;
+  --pf-border: rgba(232, 208, 182, 0.14);
+  --pf-text: #f8f2ea;
+  --pf-text-secondary: #b8a89a;
+  --pf-text-muted: #8a796b;
+  --pf-accent: #d8ae7e;
+  --pf-accent-hover: #e3bd91;
+  --pf-accent-ink: #1a120c;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --pf-bg: #f6f1e9;
+  --pf-surface: #fffdf9;
+  --pf-surface-soft: #efe7dc;
+  --pf-border: rgba(61, 43, 31, 0.13);
+  --pf-text: #241a14;
+  --pf-text-secondary: #5c4b3f;
+  --pf-text-muted: #877668;
+  --pf-accent: #2e2017;
+  --pf-accent-hover: #422e22;
+  --pf-accent-ink: #faf6f0;
+}
+
+body {
+  background-color: var(--pf-bg);
+  color: var(--pf-text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* =========================================================
+   DARK MODE — Deep Espresso & Warm Sand
+   ========================================================= */
+
+/* Surfaces & Glass Cards */
+[data-theme="dark"] [class*="bg-white/["],
+[data-theme="dark"] .bg-white\/5,
+[data-theme="dark"] .bg-white\/10,
+[data-theme="dark"] [class*="bg-slate-900/"],
+[data-theme="dark"] [class*="bg-slate-950/"] {
+  background-color: rgba(31, 25, 21, 0.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 224, 0.06),
+    0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .fixed.inset-0.z-50 {
+  background-color: rgba(12, 9, 7, 0.78);
+}
+
+/* Borders & Dividers */
+[data-theme="dark"] [class*="border-white"] {
+  border-color: rgba(232, 208, 182, 0.14);
+}
+
+[data-theme="dark"] [class*="divide-white"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(232, 208, 182, 0.09);
+}
+
+/* Warm Typography */
+[data-theme="dark"] .text-white {
+  color: #f8f2ea;
+}
+
+[data-theme="dark"] .text-slate-100,
+[data-theme="dark"] .text-slate-200 {
+  color: #e6dbd0;
+}
+
+[data-theme="dark"] .text-slate-300 {
+  color: #c2b3a5;
+}
+
+[data-theme="dark"] .text-slate-400 {
+  color: #968576;
+}
+
+[data-theme="dark"] .text-slate-500 {
+  color: #78685b;
+}
+
+/* Remap Indigo & Cyan Accents -> Warm Sand Gold */
+[data-theme="dark"] .text-indigo-200,
+[data-theme="dark"] .text-indigo-300,
+[data-theme="dark"] .text-cyan-300 {
+  color: #d8ae7e;
+}
+
+[data-theme="dark"] .bg-indigo-500\/15,
+[data-theme="dark"] .bg-indigo-500\/20 {
+  background-color: rgba(216, 174, 126, 0.14);
+}
+
+[data-theme="dark"] [class*="border-indigo-400"] {
+  border-color: rgba(216, 174, 126, 0.45);
+}
+
+/* Primary & Accent Buttons -> Warm Sand Gold with Espresso Ink */
+[data-theme="dark"] button[class*="from-indigo"],
+[data-theme="dark"] button[class*="bg-indigo-600"],
+[data-theme="dark"] button[class*="bg-indigo-500"],
+[data-theme="dark"] button.bg-white:not(:has(img)) {
+  background-image: none;
+  background-color: #d8ae7e;
+  color: #1a120c;
+  border-color: #d8ae7e;
+  box-shadow: 0 6px 20px rgba(216, 174, 126, 0.18);
+}
+
+[data-theme="dark"] button[class*="from-indigo"]:hover,
+[data-theme="dark"] button[class*="bg-indigo-600"]:hover,
+[data-theme="dark"] button[class*="bg-indigo-500"]:hover,
+[data-theme="dark"] button.bg-white:not(:has(img)):hover {
+  background-color: #e5c095;
+}
+
+/* Active Category Filter Pill -> Solid Warm Sand */
+[data-theme="dark"] button.rounded-full.bg-indigo-500\/20 {
+  background-color: #d8ae7e;
+  border-color: #d8ae7e;
+  color: #1a120c;
+  font-weight: 600;
+}
+
+/* Inputs & Selects */
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: #211b17;
+  color: #f8f2ea;
+  border-color: rgba(232, 208, 182, 0.16);
+}
+
+[data-theme="dark"] input:focus,
+[data-theme="dark"] textarea:focus,
+[data-theme="dark"] select:focus {
+  border-color: rgba(216, 174, 126, 0.65);
+}
+
+[data-theme="dark"] select option {
+  background-color: #1e1814;
+  color: #f8f2ea;
+}
+
+/* Tier Progress Bar Gradient */
+[data-theme="dark"] .from-indigo-500.to-emerald-400 {
+  background-image: linear-gradient(to right, #b6895b, #d8ae7e);
+}
+
+/* Hover States */
+[data-theme="dark"] [class*="hover:bg-white/"]:hover {
+  background-color: rgba(232, 208, 182, 0.09);
+}
+
+/* =========================================================
+   LIGHT MODE — Espresso Sand & Warm Taupe
+   ========================================================= */
+
+/* Elevated Ivory Cards */
+[data-theme="light"] [class*="bg-white/["],
+[data-theme="light"] .bg-white\/5,
+[data-theme="light"] .bg-white\/10,
+[data-theme="light"] [class*="bg-slate-900/"],
+[data-theme="light"] [class*="bg-slate-950/"] {
+  background-color: #fffdf9;
+  box-shadow: 0 8px 26px rgba(46, 32, 23, 0.05);
+}
+
+[data-theme="light"] .fixed.inset-0.z-50 {
+  background-color: rgba(36, 26, 20, 0.45);
+}
+
+/* Soft Warm Tinted Panels & Badges */
+[data-theme="light"] .bg-indigo-500\/15,
+[data-theme="light"] .bg-indigo-500\/20 {
+  background-color: #efe5d8;
+}
+
+[data-theme="light"] [class*="border-indigo-400"] {
+  border-color: rgba(110, 82, 60, 0.35);
+}
+
+[data-theme="light"] .bg-emerald-500\/10,
+[data-theme="light"] .bg-emerald-500\/15 {
+  background-color: rgba(133, 114, 92, 0.16);
+}
+
+[data-theme="light"] .bg-amber-500\/15 {
+  background-color: rgba(196, 138, 63, 0.15);
+}
+
+[data-theme="light"] .bg-rose-500\/10,
+[data-theme="light"] .bg-rose-500\/15,
+[data-theme="light"] .bg-rose-500\/20 {
+  background-color: rgba(185, 68, 68, 0.11);
+}
+
+/* Warm Hairline Borders */
+[data-theme="light"] [class*="border-white"] {
+  border-color: #e3d8c8;
+}
+
+[data-theme="light"] [class*="divide-white"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #ece3d6;
+}
+
+/* Espresso Ink Typography */
+[data-theme="light"] .text-white {
+  color: #241a14;
+}
+
+[data-theme="light"] .text-slate-100,
+[data-theme="light"] .text-slate-200 {
+  color: #362820;
+}
+
+[data-theme="light"] .text-slate-300 {
+  color: #5c4b3f;
+}
+
+[data-theme="light"] .text-slate-400 {
+  color: #7c6b5e;
+}
+
+[data-theme="light"] .text-slate-500 {
+  color: #968577;
+}
+
+/* Accent & Semantic Text Colors */
+[data-theme="light"] .text-indigo-200,
+[data-theme="light"] .text-indigo-300,
+[data-theme="light"] .text-cyan-300 {
+  color: #5e4431;
+}
+
+[data-theme="light"] .text-emerald-100,
+[data-theme="light"] .text-emerald-200,
+[data-theme="light"] .text-emerald-300,
+[data-theme="light"] .text-emerald-300\/90 {
+  color: #4b5d44;
+}
+
+[data-theme="light"] .text-amber-100,
+[data-theme="light"] .text-amber-200,
+[data-theme="light"] .text-amber-300 {
+  color: #9a5b13;
+}
+
+[data-theme="light"] .text-rose-100,
+[data-theme="light"] .text-rose-200,
+[data-theme="light"] .text-rose-300 {
+  color: #a63434;
+}
+
+/* Primary & Accent Buttons -> Deep Espresso with Warm Ivory Ink */
+[data-theme="light"] button[class*="from-indigo"],
+[data-theme="light"] button[class*="bg-indigo-600"],
+[data-theme="light"] button[class*="bg-indigo-500"],
+[data-theme="light"] button.bg-white:not(:has(img)) {
+  background-image: none;
+  background-color: #2e2017;
+  color: #faf6f0;
+  border-color: #2e2017;
+  box-shadow: 0 6px 18px rgba(46, 32, 23, 0.14);
+}
+
+[data-theme="light"] button[class*="from-indigo"]:hover,
+[data-theme="light"] button[class*="bg-indigo-600"]:hover,
+[data-theme="light"] button[class*="bg-indigo-500"]:hover,
+[data-theme="light"] button.bg-white:not(:has(img)):hover {
+  background-color: #422e22;
+}
+
+/* Active Category Filter Pill -> Solid Deep Espresso */
+[data-theme="light"] button.rounded-full.bg-indigo-500\/20 {
+  background-color: #2e2017;
+  border-color: #2e2017;
+  color: #faf6f0;
+  font-weight: 600;
+}
+
+/* Form Inputs & Selects */
+[data-theme="light"] input,
+[data-theme="light"] textarea,
+[data-theme="light"] select {
+  background-color: #fffdf9;
+  color: #241a14;
+  border-color: #dfd3c2;
+}
+
+[data-theme="light"] input:focus,
+[data-theme="light"] textarea:focus,
+[data-theme="light"] select:focus {
+  border-color: #7a5c45;
+}
+
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder {
+  color: #9c8c7e;
+}
+
+[data-theme="light"] select option {
+  background-color: #fffdf9;
+  color: #241a14;
+}
+
+/* Tier Progress Bar Gradient */
+[data-theme="light"] .from-indigo-500.to-emerald-400 {
+  background-image: linear-gradient(to right, #5c4332, #9b7a59);
+}
+
+/* Hover States */
+[data-theme="light"] .hover\:text-white:hover {
+  color: #241a14;
+}
+
+[data-theme="light"] [class*="hover:bg-white/"]:hover {
+  background-color: #f2eae0;
+}
+
+/* =========================================================
+   SHARED OVERRIDES (Hero Banners & Scannable QR Boxes)
+   ========================================================= */
+
+/* Keep text over Event Detail dark hero banners crisp ivory in both themes */
+[data-theme="light"] .relative.h-56 .text-white,
+[data-theme="light"] .relative.h-56 .text-indigo-300,
+[data-theme="light"] .relative.h-56 .text-emerald-300,
+[data-theme="dark"] .relative.h-56 .text-white {
+  color: #faf6f0;
+}
+
+/* Keep QR containers pure white in both themes so camera scanners never fail */
+.bg-white:has(img) {
+  background-color: #ffffff;
+  border-color: rgba(46, 32, 23, 0.12);
+}
