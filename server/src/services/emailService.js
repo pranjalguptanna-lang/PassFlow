@@ -1,20 +1,8 @@
-import nodemailer from "nodemailer";
 import { generateQrPngBuffer } from "../utils/qrSecurity.js";
 
-const createTransporter = () => {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    return null;
-  }
-
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || "smtp.gmail.com",
-    port: Number(process.env.SMTP_PORT) || 587,
-    secure: Number(process.env.SMTP_PORT) === 465,
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
-  });
+const extractSenderEmail = (rawEmail = "") => {
+  const match = rawEmail.match(/<([^>]+)>/);
+  return (match ? match[1] : rawEmail).trim();
 };
 
 const wrapHtmlTemplate = ({ title, preheader, bodyHtml }) => `
@@ -40,9 +28,10 @@ const wrapHtmlTemplate = ({ title, preheader, bodyHtml }) => `
 `;
 
 const sendMail = async ({ to, subject, html, devFallbackText, attachments = [] }) => {
-  const transporter = createTransporter();
+  const apiKey = process.env.BREVO_API_KEY;
+  const senderEmail = extractSenderEmail(process.env.EMAIL_FROM || process.env.SMTP_USER || "");
 
-  if (!transporter) {
+  if (!apiKey || !senderEmail) {
     console.log("\n================= DEV EMAIL PREVIEW =================");
     console.log(`To: ${to}`);
     console.log(`Subject: ${subject}`);
@@ -51,14 +40,40 @@ const sendMail = async ({ to, subject, html, devFallbackText, attachments = [] }
     return;
   }
 
+  const payload = {
+    sender: {
+      name: "PassFlow",
+      email: senderEmail,
+    },
+    to: [{ email: to }],
+    subject,
+    htmlContent: html,
+  };
+
+  if (attachments.length > 0) {
+    payload.attachment = attachments.map((att) => ({
+      name: att.filename,
+      content: Buffer.isBuffer(att.content)
+        ? att.content.toString("base64")
+        : att.content,
+    }));
+  }
+
   try {
-    await transporter.sendMail({
-      from: process.env.EMAIL_FROM || process.env.SMTP_USER,
-      to,
-      subject,
-      html,
-      attachments,
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "api-key": apiKey,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(payload),
     });
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      throw new Error(`Brevo API ${response.status}: ${errorBody}`);
+    }
   } catch (err) {
     console.error(`[EmailService] Failed to send "${subject}" to ${to}:`, err.message);
   }
@@ -143,15 +158,12 @@ export const sendTicketConfirmationEmail = async ({
 
   for (let i = 0; i < passes.length; i++) {
     const pass = passes[i];
-    const cid = `qr_${i}_${pass.passCode.toLowerCase()}@passflow.app`;
     const pngBuffer = await generateQrPngBuffer(pass.qrToken);
+    const base64Qr = pngBuffer.toString("base64");
 
     attachments.push({
       filename: `${pass.passCode}.png`,
-      content: pngBuffer,
-      contentType: "image/png",
-      contentDisposition: "inline",
-      cid,
+      content: base64Qr,
     });
 
     passCardsHtml.push(`
@@ -163,10 +175,10 @@ export const sendTicketConfirmationEmail = async ({
           ${pass.passCode}
         </div>
         <div style="display:inline-block;background:#FFFFFF;padding:10px;border-radius:12px;">
-          <img src="cid:${cid}" alt="${pass.passCode} QR" width="180" height="180" style="display:block;width:180px;height:180px;border:0;" />
+          <img src="data:image/png;base64,${base64Qr}" alt="${pass.passCode} QR" width="180" height="180" style="display:block;width:180px;height:180px;border:0;" />
         </div>
         <p style="margin:10px 0 0;font-size:11px;color:#94A3B8;">
-          HMAC-SHA256 Signed · Present this QR at the venue gate
+          HMAC-SHA256 Signed · QR pass is also attached as ${pass.passCode}.png
         </p>
       </div>
     `);
