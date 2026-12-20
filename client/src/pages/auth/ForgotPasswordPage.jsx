@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, CheckCircle2, Mail } from "lucide-react";
 import api from "../../lib/api";
+import { useTheme } from "../../context/ThemeContext";
 import FloatingPillNav from "../../components/spatial/FloatingPillNav";
 import { GlassPanel } from "../../components/spatial/GlassPanel";
 import {
@@ -11,6 +12,7 @@ import {
 } from "../../components/spatial/SpatialPrimitives";
 
 export default function ForgotPasswordPage() {
+  const { isLight } = useTheme();
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -37,24 +39,28 @@ export default function ForgotPasswordPage() {
       <FloatingPillNav />
 
       <main className="mx-auto mt-12 max-w-md px-4">
-        <GlassPanel level="elevated" className="p-7">
-          <SpatialBadge tone="amber">Password Recovery</SpatialBadge>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white">
+        <GlassPanel tone="white" className="p-7 sm:p-8">
+          <SpatialBadge tone="orange">Password Recovery</SpatialBadge>
+          <h1 className="mt-3 font-display text-3xl uppercase leading-none">
             Forgot your password?
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p
+            className={`mt-2 text-sm ${
+              isLight ? "text-[#6E6E6E]" : "text-[#9CA3AF]"
+            }`}
+          >
             Enter your account email and we&apos;ll send a 15-minute reset link.
           </p>
 
           {error && (
-            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-rose-400/30 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">
+            <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#FFEBE3] px-4 py-3 text-xs font-bold text-[#C93600]">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {message && (
-            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-200">
+            <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#A3E000] px-4 py-3 text-xs font-bold text-[#0F0F0F]">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{message}</span>
             </div>
@@ -74,6 +80,7 @@ export default function ForgotPasswordPage() {
             <SpatialButton
               type="submit"
               variant="accent"
+              size="lg"
               className="w-full"
               disabled={submitting}
             >
@@ -81,9 +88,16 @@ export default function ForgotPasswordPage() {
             </SpatialButton>
           </form>
 
-          <p className="mt-5 text-center text-xs text-slate-400">
+          <p
+            className={`mt-5 text-center text-xs font-medium ${
+              isLight ? "text-[#6E6E6E]" : "text-[#9CA3AF]"
+            }`}
+          >
             Remembered it?{" "}
-            <Link to="/login" className="font-semibold text-indigo-300 hover:text-indigo-200">
+            <Link
+              to="/login"
+              className="font-extrabold text-[#5B1FD6] hover:underline"
+            >
               Back to Sign In
             </Link>
           </p>

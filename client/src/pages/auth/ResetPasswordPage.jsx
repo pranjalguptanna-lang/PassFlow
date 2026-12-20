@@ -49,21 +49,21 @@ export default function ResetPasswordPage() {
       <FloatingPillNav />
 
       <main className="mx-auto mt-12 max-w-md px-4">
-        <GlassPanel level="elevated" className="p-7">
-          <SpatialBadge tone="indigo">Set New Password</SpatialBadge>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white">
+        <GlassPanel tone="white" className="p-7 sm:p-8">
+          <SpatialBadge tone="purple">Set New Password</SpatialBadge>
+          <h1 className="mt-3 font-display text-3xl uppercase leading-none">
             Choose a fresh password
           </h1>
 
           {error && (
-            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-rose-400/30 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">
+            <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#FFEBE3] px-4 py-3 text-xs font-bold text-[#C93600]">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {message && (
-            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-200">
+            <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#A3E000] px-4 py-3 text-xs font-bold text-[#0F0F0F]">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{message}</span>
             </div>
@@ -95,6 +95,7 @@ export default function ResetPasswordPage() {
             <SpatialButton
               type="submit"
               variant="primary"
+              size="lg"
               className="w-full"
               disabled={submitting}
             >
@@ -102,8 +103,11 @@ export default function ResetPasswordPage() {
             </SpatialButton>
           </form>
 
-          <p className="mt-5 text-center text-xs text-slate-400">
-            <Link to="/login" className="font-semibold text-indigo-300 hover:text-indigo-200">
+          <p className="mt-5 text-center text-xs font-medium opacity-75">
+            <Link
+              to="/login"
+              className="font-extrabold text-[#5B1FD6] hover:underline"
+            >
               Return to Sign In
             </Link>
           </p>

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import api from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import FloatingPillNav from "../../components/spatial/FloatingPillNav";
 import { GlassPanel } from "../../components/spatial/GlassPanel";
 import {
@@ -35,6 +36,7 @@ export default function EventDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { isLight } = useTheme();
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -155,31 +157,35 @@ export default function EventDetailPage() {
     <div className="pb-24">
       <FloatingPillNav />
 
-      <main className="mx-auto mt-8 max-w-6xl space-y-6 px-4">
+      <main className="mx-auto mt-6 max-w-6xl space-y-6 px-4">
         <Link
           to="/explore"
-          className="inline-flex items-center gap-2 text-xs font-medium text-slate-300 transition hover:text-white"
+          className={`inline-flex items-center gap-2 rounded-full border-[1.5px] px-4 py-1.5 text-xs font-bold uppercase tracking-wide transition ${
+            isLight
+              ? "border-[#0F0F0F]/15 bg-white text-[#0F0F0F] hover:border-[#0F0F0F]"
+              : "border-white/15 bg-[#18181D] text-white hover:border-white/40"
+          }`}
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Explore Events
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Explore
         </Link>
 
         {loading ? (
           <div className="space-y-6">
-            <SpatialSkeleton className="h-64 w-full rounded-3xl" />
+            <SpatialSkeleton className="h-72 w-full" />
             <div className="grid gap-6 lg:grid-cols-3">
-              <SpatialSkeleton className="h-72 lg:col-span-2 rounded-3xl" />
-              <SpatialSkeleton className="h-72 rounded-3xl" />
+              <SpatialSkeleton className="h-72 lg:col-span-2" />
+              <SpatialSkeleton className="h-72" />
             </div>
           </div>
         ) : error || !event ? (
-          <GlassPanel level="window" className="p-10 text-center">
-            <p className="text-base font-semibold text-rose-200">
+          <GlassPanel tone="white" className="p-10 text-center">
+            <p className="text-base font-bold text-[#F54E0B]">
               {error || "Event not found"}
             </p>
             <div className="mt-4">
               <Link to="/explore">
-                <SpatialButton variant="glass" size="sm">
+                <SpatialButton variant="primary" size="sm">
                   Return to Explore
                 </SpatialButton>
               </Link>
@@ -187,9 +193,9 @@ export default function EventDetailPage() {
           </GlassPanel>
         ) : (
           <>
-            {/* Hero Banner Card */}
-            <GlassPanel level="elevated" className="overflow-hidden">
-              <div className="relative h-56 w-full md:h-72">
+            {/* Hero Banner Card with thick white frame style */}
+            <GlassPanel tone="white" className="overflow-hidden p-3 sm:p-4">
+              <div className="relative h-60 w-full overflow-hidden rounded-[1.35rem] bg-[#5B1FD6] md:h-80">
                 {event.bannerUrl ? (
                   <img
                     src={event.bannerUrl}
@@ -197,22 +203,22 @@ export default function EventDetailPage() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-500/40 via-cyan-500/20 to-slate-950">
-                    <Sparkles className="h-14 w-14 text-white/25" />
+                  <div className="flex h-full w-full items-center justify-center bg-[#5B1FD6]">
+                    <Sparkles className="h-16 w-16 text-[#A3E000]/80" />
                   </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#07090F] via-[#07090F]/45 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F0F0F]/85 via-[#0F0F0F]/25 to-transparent" />
 
-                <div className="absolute bottom-5 left-6 right-6 flex flex-wrap items-end justify-between gap-4">
+                <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-4 sm:bottom-6 sm:left-6 sm:right-6">
                   <div>
                     <div className="flex flex-wrap gap-2">
-                      <SpatialBadge tone="indigo">{event.category}</SpatialBadge>
-                      <SpatialBadge tone="emerald">
+                      <SpatialBadge tone="orange">{event.category}</SpatialBadge>
+                      <SpatialBadge tone="lime">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         HMAC-Signed QR Entry
                       </SpatialBadge>
                     </div>
-                    <h1 className="mt-3 text-2xl font-bold tracking-tight text-white md:text-4xl">
+                    <h1 className="mt-3 font-display text-3xl sm:text-5xl uppercase leading-none text-white">
                       {event.title}
                     </h1>
                   </div>
@@ -224,20 +230,22 @@ export default function EventDetailPage() {
             <div className="grid gap-6 lg:grid-cols-3">
               {/* Left: Event Details */}
               <div className="space-y-6 lg:col-span-2">
-                <GlassPanel level="window" className="grid gap-4 p-6 sm:grid-cols-2">
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                      <Calendar className="h-5 w-5 text-indigo-300" />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <GlassPanel tone="lime" className="flex items-start gap-3 p-5">
+                    <div className="rounded-2xl bg-[#0F0F0F] p-2.5 text-[#A3E000]">
+                      <Calendar className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-xs text-slate-400">Starts</p>
-                      <p className="mt-0.5 text-sm font-semibold text-white">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F0F0F]/70">
+                        Starts
+                      </p>
+                      <p className="mt-0.5 text-sm font-extrabold text-[#0F0F0F]">
                         {new Date(event.startDate).toLocaleString("en-IN", {
                           dateStyle: "medium",
                           timeStyle: "short",
                         })}
                       </p>
-                      <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-400">
+                      <p className="mt-1 flex items-center gap-1 text-xs font-medium text-[#0F0F0F]/75">
                         <Clock className="h-3 w-3" />
                         Ends{" "}
                         {new Date(event.endDate).toLocaleString("en-IN", {
@@ -246,40 +254,56 @@ export default function EventDetailPage() {
                         })}
                       </p>
                     </div>
-                  </div>
+                  </GlassPanel>
 
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                      <MapPin className="h-5 w-5 text-cyan-300" />
+                  <GlassPanel tone="purple" className="flex items-start gap-3 p-5">
+                    <div className="rounded-2xl bg-[#A3E000] p-2.5 text-[#0F0F0F]">
+                      <MapPin className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-xs text-slate-400">Venue</p>
-                      <p className="mt-0.5 text-sm font-semibold text-white">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-white/75">
+                        Venue
+                      </p>
+                      <p className="mt-0.5 text-sm font-extrabold text-white">
                         {event.venue?.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-1 text-xs font-medium text-white/80">
                         {event.venue?.address}, {event.venue?.city}
                       </p>
                     </div>
-                  </div>
-                </GlassPanel>
+                  </GlassPanel>
+                </div>
 
-                <GlassPanel level="window" className="p-6">
-                  <h2 className="text-base font-semibold text-white">
-                    About this Event
+                <GlassPanel tone="white" className="p-6 sm:p-7">
+                  <h2 className="font-display text-2xl uppercase">
+                    About This <span className="text-[#5B1FD6]">Event</span>
                   </h2>
-                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-300">
+                  <p
+                    className={`mt-4 whitespace-pre-line text-sm leading-relaxed ${
+                      isLight ? "text-[#383838]" : "text-[#D4D4D8]"
+                    }`}
+                  >
                     {event.description}
                   </p>
 
                   {event.organizer && (
-                    <div className="mt-6 flex items-center gap-3 border-t border-white/10 pt-4">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-indigo-500/20 text-indigo-200">
-                        <User className="h-4 w-4" />
+                    <div
+                      className={`mt-6 flex items-center gap-3 border-t pt-5 ${
+                        isLight ? "border-[#0F0F0F]/10" : "border-white/10"
+                      }`}
+                    >
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F54E0B] text-white">
+                        <User className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-[11px] text-slate-400">Hosted by</p>
-                        <p className="text-sm font-semibold text-white">
+                        <p
+                          className={`text-[10px] font-bold uppercase tracking-wider ${
+                            isLight ? "text-[#737373]" : "text-[#9CA3AF]"
+                          }`}
+                        >
+                          Hosted by
+                        </p>
+                        <p className="text-sm font-extrabold">
                           {event.organizer.name}
                         </p>
                       </div>
@@ -290,12 +314,14 @@ export default function EventDetailPage() {
 
               {/* Right: Sticky Ticket Tier Selector + Promo + Atomic Hold */}
               <div>
-                <GlassPanel level="elevated" className="sticky top-24 space-y-5 p-6">
+                <GlassPanel tone="white" className="sticky top-24 space-y-5 p-6">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold tracking-tight text-white">
+                    <h2 className="font-display text-2xl uppercase">
                       Select Passes
                     </h2>
-                    <Ticket className="h-5 w-5 text-indigo-300" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#A3E000] text-[#0F0F0F]">
+                      <Ticket className="h-4 w-4" />
+                    </span>
                   </div>
 
                   <div className="space-y-3">
@@ -308,38 +334,52 @@ export default function EventDetailPage() {
                           type="button"
                           disabled={soldOut}
                           onClick={() => handleSelectTier(tier._id)}
-                          className={`w-full cursor-pointer rounded-2xl border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${
+                          className={`w-full cursor-pointer rounded-2xl border-2 p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${
                             active
-                              ? "border-indigo-400/70 bg-indigo-500/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
-                              : "border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+                              ? "border-[#5B1FD6] bg-[#5B1FD6] text-white"
+                              : isLight
+                              ? "border-[#0F0F0F]/10 bg-[#F5F5F5] text-[#0F0F0F] hover:border-[#0F0F0F]"
+                              : "border-white/10 bg-[#22222A] text-white hover:border-white/35"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="text-sm font-semibold text-white">
+                              <p className="text-sm font-extrabold">
                                 {tier.name}
                               </p>
                               {tier.description && (
-                                <p className="mt-0.5 text-xs text-slate-400">
+                                <p
+                                  className={`mt-0.5 text-xs ${
+                                    active
+                                      ? "text-white/80"
+                                      : isLight
+                                      ? "text-[#6E6E6E]"
+                                      : "text-[#A1A1AA]"
+                                  }`}
+                                >
                                   {tier.description}
                                 </p>
                               )}
                             </div>
-                            <span className="text-sm font-bold text-white tabular-nums">
+                            <span className="font-display text-xl tabular-nums">
                               {formatINR(tier.price)}
                             </span>
                           </div>
-                          <div className="mt-2.5 flex items-center justify-between text-[11px]">
+                          <div className="mt-2.5 flex items-center justify-between text-[11px] font-bold">
                             <span
                               className={
-                                soldOut ? "text-rose-300" : "text-emerald-300"
+                                soldOut
+                                  ? "text-[#F54E0B]"
+                                  : active
+                                  ? "text-[#A3E000]"
+                                  : "text-[#5B1FD6]"
                               }
                             >
                               {soldOut
                                 ? "Sold Out"
-                                : `${tier.availableQuantity} of ${tier.totalQuantity} available`}
+                                : `${tier.availableQuantity} of ${tier.totalQuantity} left`}
                             </span>
-                            <span className="text-slate-400">
+                            <span className="opacity-70">
                               Max {tier.maxPerOrder}/order
                             </span>
                           </div>
@@ -349,29 +389,45 @@ export default function EventDetailPage() {
                   </div>
 
                   {selectedTier && (
-                    <div className="space-y-4 border-t border-white/10 pt-4">
+                    <div
+                      className={`space-y-4 border-t pt-4 ${
+                        isLight ? "border-[#0F0F0F]/10" : "border-white/10"
+                      }`}
+                    >
                       {/* Quantity Selector */}
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-slate-300">
+                        <span className="text-xs font-bold uppercase tracking-wider">
                           Quantity
                         </span>
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
-                            onClick={() => handleQtyChange(Math.max(1, quantity - 1))}
-                            className="cursor-pointer rounded-full border border-white/15 bg-white/5 p-1.5 text-white hover:bg-white/15"
+                            onClick={() =>
+                              handleQtyChange(Math.max(1, quantity - 1))
+                            }
+                            className={`cursor-pointer rounded-full border-[1.5px] p-1.5 transition ${
+                              isLight
+                                ? "border-[#0F0F0F]/20 hover:bg-[#0F0F0F] hover:text-white"
+                                : "border-white/20 hover:bg-white hover:text-[#0F0F0F]"
+                            }`}
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="w-6 text-center text-sm font-bold text-white tabular-nums">
+                          <span className="w-6 text-center font-display text-xl tabular-nums">
                             {quantity}
                           </span>
                           <button
                             type="button"
                             onClick={() =>
-                              handleQtyChange(Math.min(maxSelectable, quantity + 1))
+                              handleQtyChange(
+                                Math.min(maxSelectable, quantity + 1)
+                              )
                             }
-                            className="cursor-pointer rounded-full border border-white/15 bg-white/5 p-1.5 text-white hover:bg-white/15"
+                            className={`cursor-pointer rounded-full border-[1.5px] p-1.5 transition ${
+                              isLight
+                                ? "border-[#0F0F0F]/20 hover:bg-[#0F0F0F] hover:text-white"
+                                : "border-white/20 hover:bg-white hover:text-[#0F0F0F]"
+                            }`}
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
@@ -389,7 +445,9 @@ export default function EventDetailPage() {
                                 value={promoInput}
                                 onChange={(e) =>
                                   setPromoInput(
-                                    e.target.value.toUpperCase().replace(/\s/g, "")
+                                    e.target.value
+                                      .toUpperCase()
+                                      .replace(/\s/g, "")
                                   )
                                 }
                               />
@@ -406,19 +464,22 @@ export default function EventDetailPage() {
                           </div>
 
                           {promoError && (
-                            <p className="text-xs text-rose-300">{promoError}</p>
+                            <p className="text-xs font-semibold text-[#F54E0B]">
+                              {promoError}
+                            </p>
                           )}
 
                           {appliedPromo && (
-                            <div className="flex items-center justify-between rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3 py-2 text-xs text-emerald-200">
-                              <span className="flex items-center gap-1.5 font-medium">
+                            <div className="flex items-center justify-between rounded-2xl bg-[#A3E000] px-3.5 py-2.5 text-xs font-bold text-[#0F0F0F]">
+                              <span className="flex items-center gap-1.5">
                                 <CheckCircle2 className="h-3.5 w-3.5" />
-                                {appliedPromo.code} saved ₹{appliedPromo.discountAmount}
+                                {appliedPromo.code} saved ₹
+                                {appliedPromo.discountAmount}
                               </span>
                               <button
                                 type="button"
                                 onClick={resetPromo}
-                                className="cursor-pointer text-emerald-200 hover:text-white"
+                                className="cursor-pointer hover:opacity-70"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -428,29 +489,43 @@ export default function EventDetailPage() {
                       )}
 
                       {/* Price Breakdown */}
-                      <div className="space-y-1.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-xs">
-                        <div className="flex justify-between text-slate-400">
+                      <div
+                        className={`space-y-1.5 rounded-2xl p-4 text-xs font-medium ${
+                          isLight ? "bg-[#F4F4F4]" : "bg-[#22222A]"
+                        }`}
+                      >
+                        <div className="flex justify-between opacity-75">
                           <span>
                             {quantity} × {selectedTier.name}
                           </span>
-                          <span className="tabular-nums">{formatINR(subtotal)}</span>
+                          <span className="tabular-nums">
+                            {formatINR(subtotal)}
+                          </span>
                         </div>
                         {discountAmount > 0 && (
-                          <div className="flex justify-between text-emerald-300">
+                          <div className="flex justify-between font-bold text-[#5B1FD6]">
                             <span>Promo ({appliedPromo.code})</span>
                             <span className="tabular-nums">
                               -₹{discountAmount.toLocaleString("en-IN")}
                             </span>
                           </div>
                         )}
-                        <div className="flex justify-between border-t border-white/10 pt-2 text-sm font-bold text-white">
-                          <span>Total Payable</span>
-                          <span className="tabular-nums">{formatINR(finalTotal)}</span>
+                        <div
+                          className={`flex items-baseline justify-between border-t pt-2.5 ${
+                            isLight ? "border-[#0F0F0F]/10" : "border-white/10"
+                          }`}
+                        >
+                          <span className="text-xs font-bold uppercase tracking-wider">
+                            Total Payable
+                          </span>
+                          <span className="font-display text-2xl tabular-nums">
+                            {formatINR(finalTotal)}
+                          </span>
                         </div>
                       </div>
 
                       {holdError && (
-                        <div className="flex items-center gap-2 rounded-2xl border border-rose-400/30 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">
+                        <div className="flex items-center gap-2 rounded-2xl bg-[#FFEBE3] px-3.5 py-2.5 text-xs font-bold text-[#C93600]">
                           <AlertCircle className="h-4 w-4 shrink-0" />
                           <span>{holdError}</span>
                         </div>

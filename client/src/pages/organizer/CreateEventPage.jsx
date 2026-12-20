@@ -11,9 +11,11 @@ import {
   Trash2,
 } from "lucide-react";
 import api from "../../lib/api";
+import { useTheme } from "../../context/ThemeContext";
 import FloatingPillNav from "../../components/spatial/FloatingPillNav";
 import { GlassPanel } from "../../components/spatial/GlassPanel";
 import {
+  PopSticker,
   SpatialBadge,
   SpatialButton,
   SpatialInput,
@@ -39,6 +41,7 @@ const emptyTier = () => ({
 
 export default function CreateEventPage() {
   const navigate = useNavigate();
+  const { isLight } = useTheme();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -62,6 +65,12 @@ export default function CreateEventPage() {
 
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const selectClass = `w-full rounded-2xl border-[1.5px] px-4 py-3 text-sm font-medium outline-none transition ${
+    isLight
+      ? "border-[#0F0F0F]/15 bg-[#F8F8F8] text-[#0F0F0F] focus:border-[#5B1FD6] focus:bg-white"
+      : "border-white/15 bg-[#22222A] text-white focus:border-[#A3E000]"
+  }`;
 
   const updateTier = (index, field, value) => {
     setTiers((prev) =>
@@ -121,35 +130,47 @@ export default function CreateEventPage() {
     <div className="pb-24">
       <FloatingPillNav />
 
-      <main className="mx-auto mt-8 max-w-4xl space-y-6 px-4">
+      <main className="mx-auto mt-6 max-w-4xl space-y-6 px-4">
         <Link
           to="/organizer/studio"
-          className="inline-flex items-center gap-2 text-xs font-medium text-slate-300 transition hover:text-white"
+          className={`inline-flex items-center gap-2 rounded-full border-[1.5px] px-4 py-1.5 text-xs font-bold uppercase tracking-wide transition ${
+            isLight
+              ? "border-[#0F0F0F]/15 bg-white text-[#0F0F0F] hover:border-[#0F0F0F]"
+              : "border-white/15 bg-[#18181D] text-white hover:border-white/40"
+          }`}
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-3.5 w-3.5" />
           Back to Organizer Studio
         </Link>
 
-        <GlassPanel level="elevated" className="p-7 md:p-8">
-          <SpatialBadge tone="indigo">
+        <GlassPanel tone="white" className="p-6 sm:p-9">
+          <SpatialBadge tone="purple">
             <Sparkles className="h-3.5 w-3.5" />
             Organizer Studio
           </SpatialBadge>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white md:text-3xl">
-            Publish a New Event
+          <h1 className="mt-3 font-display text-3xl sm:text-5xl uppercase leading-none">
+            PUBLISH A{" "}
+            <PopSticker tone="lime" rotate="-rotate-1">
+              NEW
+            </PopSticker>{" "}
+            EVENT
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p
+            className={`mt-2.5 text-sm ${
+              isLight ? "text-[#525252]" : "text-[#A1A1AA]"
+            }`}
+          >
             Configure venue details, schedule, and inventory-backed ticket tiers.
           </p>
 
           {error && (
-            <div className="mt-5 flex items-center gap-2 rounded-2xl border border-rose-400/30 bg-rose-500/15 px-4 py-3 text-xs text-rose-200">
+            <div className="mt-5 flex items-center gap-2 rounded-2xl bg-[#FFEBE3] px-4 py-3 text-xs font-bold text-[#C93600]">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-7">
+          <form onSubmit={handleSubmit} className="mt-7 space-y-8">
             {/* Core Info */}
             <div className="space-y-4">
               <SpatialInput
@@ -162,13 +183,17 @@ export default function CreateEventPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium tracking-wide text-slate-300">
+                  <label
+                    className={`block text-[11px] font-bold uppercase tracking-wider ${
+                      isLight ? "text-[#383838]" : "text-[#D4D4D8]"
+                    }`}
+                  >
                     Category
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full rounded-2xl border border-white/[0.12] bg-slate-900/90 px-4 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-400/60"
+                    className={selectClass}
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -179,22 +204,32 @@ export default function CreateEventPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium tracking-wide text-slate-300">
+                  <label
+                    className={`block text-[11px] font-bold uppercase tracking-wider ${
+                      isLight ? "text-[#383838]" : "text-[#D4D4D8]"
+                    }`}
+                  >
                     Visibility
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full rounded-2xl border border-white/[0.12] bg-slate-900/90 px-4 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-400/60"
+                    className={selectClass}
                   >
-                    <option value="PUBLISHED">Published (Visible on Explore)</option>
+                    <option value="PUBLISHED">
+                      Published (Visible on Explore)
+                    </option>
                     <option value="DRAFT">Draft (Private)</option>
                   </select>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium tracking-wide text-slate-300">
+                <label
+                  className={`block text-[11px] font-bold uppercase tracking-wider ${
+                    isLight ? "text-[#383838]" : "text-[#D4D4D8]"
+                  }`}
+                >
                   Description
                 </label>
                 <textarea
@@ -203,7 +238,11 @@ export default function CreateEventPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   required
-                  className="w-full rounded-2xl border border-white/[0.12] bg-white/[0.05] px-4 py-3 text-sm text-slate-100 placeholder-slate-500 backdrop-blur-xl outline-none transition focus:border-indigo-400/60 focus:bg-white/[0.08]"
+                  className={`w-full rounded-2xl border-[1.5px] px-4 py-3 text-sm font-medium outline-none transition ${
+                    isLight
+                      ? "border-[#0F0F0F]/15 bg-[#F8F8F8] text-[#0F0F0F] placeholder-[#8A8A8A] focus:border-[#5B1FD6] focus:bg-white"
+                      : "border-white/15 bg-[#22222A] text-white placeholder-[#71717A] focus:border-[#A3E000]"
+                  }`}
                 />
               </div>
 
@@ -218,9 +257,13 @@ export default function CreateEventPage() {
             </div>
 
             {/* Venue & Schedule */}
-            <div className="space-y-4 border-t border-white/10 pt-6">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <MapPin className="h-4 w-4 text-cyan-300" />
+            <div
+              className={`space-y-4 border-t pt-6 ${
+                isLight ? "border-[#0F0F0F]/10" : "border-white/10"
+              }`}
+            >
+              <h2 className="flex items-center gap-2 font-display text-2xl uppercase">
+                <MapPin className="h-5 w-5 text-[#F54E0B]" />
                 Venue &amp; Schedule
               </h2>
 
@@ -270,19 +313,27 @@ export default function CreateEventPage() {
             </div>
 
             {/* Ticket Tiers */}
-            <div className="space-y-4 border-t border-white/10 pt-6">
-              <div className="flex items-center justify-between">
+            <div
+              className={`space-y-4 border-t pt-6 ${
+                isLight ? "border-[#0F0F0F]/10" : "border-white/10"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-white">
+                  <h2 className="font-display text-2xl uppercase">
                     Ticket Tiers
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p
+                    className={`text-xs ${
+                      isLight ? "text-[#6E6E6E]" : "text-[#9CA3AF]"
+                    }`}
+                  >
                     Define pricing (₹ INR) and atomic inventory caps per tier.
                   </p>
                 </div>
                 <SpatialButton
                   type="button"
-                  variant="glass"
+                  variant="lime"
                   size="sm"
                   onClick={addTier}
                 >
@@ -295,15 +346,19 @@ export default function CreateEventPage() {
                 {tiers.map((tier, idx) => (
                   <div
                     key={idx}
-                    className="rounded-2xl border border-white/12 bg-white/[0.04] p-4 space-y-3"
+                    className={`space-y-3 rounded-2xl border-2 p-5 ${
+                      isLight
+                        ? "border-[#0F0F0F]/10 bg-[#F4F4F4]"
+                        : "border-white/10 bg-[#22222A]"
+                    }`}
                   >
                     <div className="flex items-center justify-between">
-                      <SpatialBadge tone="neutral">Tier #{idx + 1}</SpatialBadge>
+                      <SpatialBadge tone="purple">Tier #{idx + 1}</SpatialBadge>
                       {tiers.length > 1 && (
                         <button
                           type="button"
                           onClick={() => removeTier(idx)}
-                          className="inline-flex cursor-pointer items-center gap-1 text-xs text-rose-300 hover:text-rose-200"
+                          className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#F54E0B] hover:underline"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Remove
@@ -316,7 +371,9 @@ export default function CreateEventPage() {
                         label="Tier Name"
                         placeholder="VIP All-Access"
                         value={tier.name}
-                        onChange={(e) => updateTier(idx, "name", e.target.value)}
+                        onChange={(e) =>
+                          updateTier(idx, "name", e.target.value)
+                        }
                         required
                       />
                       <SpatialInput
@@ -335,7 +392,9 @@ export default function CreateEventPage() {
                         type="number"
                         min="0"
                         value={tier.price}
-                        onChange={(e) => updateTier(idx, "price", e.target.value)}
+                        onChange={(e) =>
+                          updateTier(idx, "price", e.target.value)
+                        }
                         required
                       />
                       <SpatialInput
@@ -365,13 +424,22 @@ export default function CreateEventPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-white/10 pt-5">
+            <div
+              className={`flex justify-end gap-3 border-t pt-6 ${
+                isLight ? "border-[#0F0F0F]/10" : "border-white/10"
+              }`}
+            >
               <Link to="/organizer/studio">
-                <SpatialButton type="button" variant="glass">
+                <SpatialButton type="button" variant="glass" size="lg">
                   Cancel
                 </SpatialButton>
               </Link>
-              <SpatialButton type="submit" variant="accent" disabled={submitting}>
+              <SpatialButton
+                type="submit"
+                variant="accent"
+                size="lg"
+                disabled={submitting}
+              >
                 {submitting ? "Publishing..." : "Save & Launch Event"}
               </SpatialButton>
             </div>

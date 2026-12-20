@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, Moon, Sun, Ticket } from "lucide-react";
+import { LogOut, Moon, Sun } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { SpatialButton } from "./SpatialPrimitives";
@@ -25,70 +25,61 @@ export default function FloatingPillNav() {
   };
 
   return (
-    <header className="sticky top-4 z-40 mx-auto flex max-w-6xl justify-center px-4">
+    <header className="sticky top-4 z-40 mx-auto max-w-6xl px-4">
       <nav
-        className={`flex w-full items-center justify-between rounded-2xl border px-5 py-2.5 backdrop-blur-2xl transition-colors duration-300 ${
+        className={`flex w-full items-center justify-between gap-3 rounded-full border-[1.5px] px-4 py-2 sm:px-5 sm:py-2.5 transition-colors duration-200 ${
           isLight
-            ? "border-[#E3D8C8] bg-[#FFFDF9]/90 shadow-[0_8px_28px_rgba(46,32,23,0.06)]"
-            : "border-[#E8D0B6]/15 bg-[#1D1713]/85 shadow-[0_14px_38px_rgba(0,0,0,0.45)]"
+            ? "border-[#0F0F0F]/10 bg-white/95 backdrop-blur-md"
+            : "border-white/12 bg-[#18181D]/95 backdrop-blur-md"
         }`}
       >
-        {/* Minimalist Ticket Brand */}
-        <Link to="/explore" className="flex items-center gap-2.5">
-          <Ticket
-            className={`h-5 w-5 -rotate-12 ${
-              isLight ? "text-[#5C4332]" : "text-[#D8AE7E]"
-            }`}
-          />
+        {/* Chunky Chuckle-inspired Brand Wordmark */}
+        <Link to="/explore" className="flex shrink-0 items-center gap-2">
           <span
-            className={`text-base font-bold tracking-tight ${
-              isLight ? "text-[#241A14]" : "text-[#F8F2EA]"
+            className={`font-logo text-[22px] sm:text-2xl uppercase leading-none tracking-tight ${
+              isLight ? "text-[#F54E0B]" : "text-[#A3E000]"
             }`}
           >
-            PassFlow
+            PASSFLOW
           </span>
         </Link>
 
-        {/* Clean Underline Navigation Links */}
+        {/* Pill Navigation Links */}
         <div className="hidden items-center gap-1 md:flex">
           {navLinks.map((item) => {
-            const active = pathname === item.to;
+            const active =
+              pathname === item.to ||
+              (item.to === "/organizer/studio" &&
+                pathname.startsWith("/organizer"));
             return (
               <Link
                 key={item.to}
                 to={item.to}
-                className={`relative rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
+                className={`rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wide transition ${
                   active
                     ? isLight
-                      ? "bg-[#EFE7DC]/70 text-[#241A14] font-semibold"
-                      : "bg-[#D8AE7E]/12 text-[#F8F2EA] font-semibold"
+                      ? "bg-[#5B1FD6] text-white"
+                      : "bg-[#A3E000] text-[#0F0F0F]"
                     : isLight
-                    ? "text-[#6E5D50] hover:bg-[#EFE7DC]/45 hover:text-[#241A14]"
-                    : "text-[#B8A89A] hover:bg-[#F8F2EA]/5 hover:text-[#F8F2EA]"
+                    ? "text-[#383838] hover:bg-[#EBEBEB] hover:text-[#0F0F0F]"
+                    : "text-[#D4D4D8] hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {item.label}
-                {active && (
-                  <span
-                    className={`absolute right-3 bottom-0 left-3 h-[2px] rounded-full ${
-                      isLight ? "bg-[#2E2017]" : "bg-[#D8AE7E]"
-                    }`}
-                  />
-                )}
               </Link>
             );
           })}
         </div>
 
-        {/* Right Controls + Dual Sun/Moon Segmented Switch */}
-        <div className="flex items-center gap-2.5">
+        {/* Right Controls + Theme Switch */}
+        <div className="flex items-center gap-2">
           <div
             role="group"
             aria-label="Theme switcher"
-            className={`inline-flex items-center rounded-full border p-0.5 transition ${
+            className={`inline-flex items-center rounded-full border p-0.5 ${
               isLight
-                ? "border-[#DDD1C0] bg-[#F2EBE0]"
-                : "border-[#E8D0B6]/15 bg-[#261F1A]"
+                ? "border-[#0F0F0F]/10 bg-[#EBEBEB]"
+                : "border-white/12 bg-[#22222A]"
             }`}
           >
             <button
@@ -98,8 +89,8 @@ export default function FloatingPillNav() {
               title="Light mode"
               className={`cursor-pointer rounded-full p-1.5 transition ${
                 isLight
-                  ? "bg-[#FFFDF9] text-[#2E2017] shadow-sm"
-                  : "text-[#8A796B] hover:text-[#F8F2EA]"
+                  ? "bg-white text-[#0F0F0F]"
+                  : "text-[#9CA3AF] hover:text-white"
               }`}
             >
               <Sun className="h-3.5 w-3.5" />
@@ -111,8 +102,8 @@ export default function FloatingPillNav() {
               title="Dark mode"
               className={`cursor-pointer rounded-full p-1.5 transition ${
                 !isLight
-                  ? "bg-[#3A2E25] text-[#D8AE7E] shadow-sm"
-                  : "text-[#8F7E70] hover:text-[#241A14]"
+                  ? "bg-[#5B1FD6] text-white"
+                  : "text-[#6E6E6E] hover:text-[#0F0F0F]"
               }`}
             >
               <Moon className="h-3.5 w-3.5" />
@@ -122,23 +113,19 @@ export default function FloatingPillNav() {
           {isAuthenticated ? (
             <>
               <span
-                className={`hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium sm:inline-flex ${
+                className={`hidden items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide sm:inline-flex ${
                   isLight
-                    ? "border-[#E3D8C8] bg-[#FAF6F0] text-[#4A3B31]"
-                    : "border-[#E8D0B6]/15 bg-[#261F1A] text-[#DFCBB5]"
+                    ? "bg-[#A3E000] text-[#0F0F0F]"
+                    : "bg-[#5B1FD6] text-white"
                 }`}
               >
-                <span className="font-semibold">
-                  {user.name.split(" ")[0]}
-                </span>
+                <span>{user.name.split(" ")[0]}</span>
                 <span className="opacity-45">·</span>
-                <span className="text-[10px] tracking-wider uppercase opacity-80">
-                  {user.role}
-                </span>
+                <span>{user.role}</span>
               </span>
               <SpatialButton variant="glass" size="sm" onClick={handleLogout}>
                 <LogOut className="h-3.5 w-3.5" />
-                Sign Out
+                <span className="hidden sm:inline">Sign Out</span>
               </SpatialButton>
             </>
           ) : (
@@ -149,7 +136,7 @@ export default function FloatingPillNav() {
                 </SpatialButton>
               </Link>
               <Link to="/register">
-                <SpatialButton variant="primary" size="sm">
+                <SpatialButton variant="accent" size="sm">
                   Get Started
                 </SpatialButton>
               </Link>

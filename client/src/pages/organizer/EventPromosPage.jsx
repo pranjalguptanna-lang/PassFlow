@@ -12,9 +12,11 @@ import {
   ToggleRight,
 } from "lucide-react";
 import api from "../../lib/api";
+import { useTheme } from "../../context/ThemeContext";
 import FloatingPillNav from "../../components/spatial/FloatingPillNav";
 import { GlassPanel } from "../../components/spatial/GlassPanel";
 import {
+  PopSticker,
   SpatialBadge,
   SpatialButton,
   SpatialInput,
@@ -23,6 +25,7 @@ import {
 
 export default function EventPromosPage() {
   const { eventId } = useParams();
+  const { isLight } = useTheme();
 
   const [eventTitle, setEventTitle] = useState("");
   const [promos, setPromos] = useState([]);
@@ -40,6 +43,12 @@ export default function EventPromosPage() {
     maxUses: 50,
     expiresAt: "",
   });
+
+  const selectClass = `w-full rounded-2xl border-[1.5px] px-3 py-3 text-sm font-medium outline-none transition ${
+    isLight
+      ? "border-[#0F0F0F]/15 bg-[#F8F8F8] text-[#0F0F0F] focus:border-[#5B1FD6] focus:bg-white"
+      : "border-white/15 bg-[#22222A] text-white focus:border-[#A3E000]"
+  }`;
 
   const loadData = async () => {
     setLoading(true);
@@ -114,45 +123,57 @@ export default function EventPromosPage() {
     <div className="pb-24">
       <FloatingPillNav />
 
-      <main className="mx-auto mt-8 max-w-5xl space-y-6 px-4">
+      <main className="mx-auto mt-6 max-w-5xl space-y-6 px-4">
         <Link
           to="/organizer/studio"
-          className="inline-flex items-center gap-2 text-xs font-medium text-slate-300 transition hover:text-white"
+          className={`inline-flex items-center gap-2 rounded-full border-[1.5px] px-4 py-1.5 text-xs font-bold uppercase tracking-wide transition ${
+            isLight
+              ? "border-[#0F0F0F]/15 bg-white text-[#0F0F0F] hover:border-[#0F0F0F]"
+              : "border-white/15 bg-[#18181D] text-white hover:border-white/40"
+          }`}
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-3.5 w-3.5" />
           Back to Organizer Studio
         </Link>
 
-        <div>
-          <SpatialBadge tone="indigo">
+        <GlassPanel tone="white" className="p-6 sm:p-8">
+          <SpatialBadge tone="orange">
             <Tag className="h-3.5 w-3.5" />
             Coupon &amp; Promo Engine
           </SpatialBadge>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white md:text-3xl">
-            Promo Codes {eventTitle ? `· ${eventTitle}` : ""}
+          <h1 className="mt-3 font-display text-3xl sm:text-5xl uppercase leading-none">
+            PROMO{" "}
+            <PopSticker tone="purple" rotate="-rotate-1">
+              CODES
+            </PopSticker>
+            {eventTitle ? ` · ${eventTitle}` : ""}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p
+            className={`mt-2 text-sm ${
+              isLight ? "text-[#525252]" : "text-[#A1A1AA]"
+            }`}
+          >
             Create atomic usage-capped discount codes with percentage caps or flat ₹ reductions.
           </p>
-        </div>
+        </GlassPanel>
 
         <div className="grid gap-6 lg:grid-cols-5">
           {/* Left: Create Promo Form */}
-          <GlassPanel level="elevated" className="p-6 lg:col-span-2">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-              <Plus className="h-4 w-4 text-indigo-300" />
+          <GlassPanel tone="white" className="p-6 lg:col-span-2">
+            <h2 className="flex items-center gap-2 font-display text-2xl uppercase">
+              <Plus className="h-5 w-5 text-[#F54E0B]" />
               New Promo Code
             </h2>
 
             {error && (
-              <div className="mt-4 flex items-center gap-2 rounded-2xl border border-rose-400/30 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">
+              <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#FFEBE3] px-3.5 py-2.5 text-xs font-bold text-[#C93600]">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {success && (
-              <div className="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-200">
+              <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#A3E000] px-3.5 py-2.5 text-xs font-bold text-[#0F0F0F]">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{success}</span>
               </div>
@@ -175,7 +196,11 @@ export default function EventPromosPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium tracking-wide text-slate-300">
+                  <label
+                    className={`block text-[11px] font-bold uppercase tracking-wider ${
+                      isLight ? "text-[#383838]" : "text-[#D4D4D8]"
+                    }`}
+                  >
                     Type
                   </label>
                   <select
@@ -183,7 +208,7 @@ export default function EventPromosPage() {
                     onChange={(e) =>
                       setForm((f) => ({ ...f, discountType: e.target.value }))
                     }
-                    className="w-full rounded-2xl border border-white/[0.12] bg-slate-900/90 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-400/60"
+                    className={selectClass}
                   >
                     <option value="PERCENT">Percent (%)</option>
                     <option value="FLAT">Flat (₹ INR)</option>
@@ -191,7 +216,9 @@ export default function EventPromosPage() {
                 </div>
 
                 <SpatialInput
-                  label={form.discountType === "PERCENT" ? "Discount %" : "Flat ₹"}
+                  label={
+                    form.discountType === "PERCENT" ? "Discount %" : "Flat ₹"
+                  }
                   icon={Percent}
                   type="number"
                   min="1"
@@ -255,7 +282,8 @@ export default function EventPromosPage() {
 
               <SpatialButton
                 type="submit"
-                variant="accent"
+                variant="purple"
+                size="lg"
                 className="w-full"
                 disabled={submitting}
               >
@@ -268,16 +296,22 @@ export default function EventPromosPage() {
           <div className="space-y-4 lg:col-span-3">
             {loading ? (
               <div className="space-y-3">
-                <SpatialSkeleton className="h-24 w-full rounded-3xl" />
-                <SpatialSkeleton className="h-24 w-full rounded-3xl" />
+                <SpatialSkeleton className="h-24 w-full" />
+                <SpatialSkeleton className="h-24 w-full" />
               </div>
             ) : promos.length === 0 ? (
-              <GlassPanel level="window" className="p-10 text-center">
-                <Tag className="mx-auto h-9 w-9 text-indigo-300" />
-                <h3 className="mt-3 text-base font-semibold text-white">
+              <GlassPanel tone="white" className="p-10 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#A3E000] text-[#0F0F0F]">
+                  <Tag className="h-7 w-7" />
+                </div>
+                <h3 className="mt-4 font-display text-2xl uppercase">
                   No promo codes yet
                 </h3>
-                <p className="mt-1 text-xs text-slate-400">
+                <p
+                  className={`mt-1 text-xs ${
+                    isLight ? "text-[#6E6E6E]" : "text-[#9CA3AF]"
+                  }`}
+                >
                   Add your first code on the left to test instant discounts during checkout.
                 </p>
               </GlassPanel>
@@ -289,19 +323,19 @@ export default function EventPromosPage() {
                 return (
                   <GlassPanel
                     key={promo._id}
-                    level="window"
+                    tone="white"
                     className="flex flex-wrap items-center justify-between gap-4 p-5"
                   >
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-base font-bold tracking-wider text-white">
+                        <span className="font-mono text-lg font-extrabold tracking-wider text-[#5B1FD6]">
                           {promo.code}
                         </span>
                         <SpatialBadge
                           tone={
                             !promo.isActive || expired || exhausted
-                              ? "rose"
-                              : "emerald"
+                              ? "orange"
+                              : "lime"
                           }
                         >
                           {expired
@@ -314,10 +348,12 @@ export default function EventPromosPage() {
                         </SpatialBadge>
                       </div>
 
-                      <p className="text-xs text-slate-300">
+                      <p className="text-xs font-bold">
                         {promo.discountType === "PERCENT"
                           ? `${promo.discountValue}% OFF${
-                              promo.maxDiscount ? ` (up to ₹${promo.maxDiscount})` : ""
+                              promo.maxDiscount
+                                ? ` (up to ₹${promo.maxDiscount})`
+                                : ""
                             }`
                           : `₹${promo.discountValue} FLAT OFF`}
                         {promo.minOrderAmount > 0
@@ -325,7 +361,11 @@ export default function EventPromosPage() {
                           : ""}
                       </p>
 
-                      <p className="text-[11px] text-slate-400 tabular-nums">
+                      <p
+                        className={`text-[11px] font-medium tabular-nums ${
+                          isLight ? "text-[#6E6E6E]" : "text-[#9CA3AF]"
+                        }`}
+                      >
                         Redeemed: {promo.usedCount} / {promo.maxUses} · Expires{" "}
                         {new Date(promo.expiresAt).toLocaleString("en-IN", {
                           dateStyle: "medium",
@@ -341,12 +381,12 @@ export default function EventPromosPage() {
                     >
                       {promo.isActive ? (
                         <>
-                          <ToggleRight className="h-4 w-4 text-emerald-300" />
+                          <ToggleRight className="h-4 w-4 text-[#5B1FD6]" />
                           Pause
                         </>
                       ) : (
                         <>
-                          <ToggleLeft className="h-4 w-4 text-slate-400" />
+                          <ToggleLeft className="h-4 w-4 opacity-50" />
                           Activate
                         </>
                       )}
