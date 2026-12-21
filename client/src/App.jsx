@@ -17,6 +17,7 @@ import EventPromosPage from "./pages/organizer/EventPromosPage";
 import EventCheckinPage from "./pages/organizer/EventCheckinPage";
 import CheckoutPage from "./pages/checkout/CheckoutPage";
 import MyPassesPage from "./pages/passes/MyPassesPage";
+import AdminStudioPage from "./pages/admin/AdminStudioPage";
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, authLoading } = useAuth();
@@ -45,6 +46,7 @@ export default function App() {
               <Route path="/explore" element={<ExploreEventsPage />} />
               <Route path="/events/:slug" element={<EventDetailPage />} />
               <Route path="/design-system" element={<DesignSystemPage />} />
+              <Route path="/studio" element={<AdminStudioPage />} />
 
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/verify-email" element={<VerifyEmailPage />} />

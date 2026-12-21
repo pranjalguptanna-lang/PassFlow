@@ -6,6 +6,7 @@ import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 import { generatePassCode, signQrToken } from "../utils/qrSecurity.js";
 import { sendTicketConfirmationEmail } from "./emailService.js";
+import { logActivity } from "./activityService.js";
 
 export const confirmBookingAndMintPasses = async ({
   bookingId,
@@ -120,6 +121,18 @@ export const confirmBookingAndMintPasses = async ({
     ]);
 
     if (user && event) {
+      logActivity({
+        userId: user._id,
+        email: user.email,
+        action: "BOOKING_CONFIRMED",
+        meta: {
+          bookingCode: confirmedBooking.bookingCode,
+          eventTitle: event.title,
+          quantity: confirmedBooking.quantity,
+          totalAmount: confirmedBooking.totalAmount,
+        },
+      });
+
       sendTicketConfirmationEmail({
         to: user.email,
         name: user.name,

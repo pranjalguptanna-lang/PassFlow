@@ -10,6 +10,7 @@ import bookingRoutes from "./routes/bookingRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import passRoutes from "./routes/passRoutes.js";
 import checkinRoutes from "./routes/checkinRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 import { handleRazorpayWebhook } from "./controllers/paymentController.js";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 
@@ -62,6 +63,7 @@ app.use("/api/bookings", bookingRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/passes", passRoutes);
 app.use("/api/checkin", checkinRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

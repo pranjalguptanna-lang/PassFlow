@@ -17,6 +17,7 @@ import {
   sendVerificationOtpEmail,
   sendWelcomeEmail,
 } from "../services/emailService.js";
+import { logActivity } from "../services/activityService.js";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -94,6 +95,13 @@ export const register = asyncHandler(async (req, res) => {
   }
 
   sendVerificationOtpEmail({ to: user.email, name: user.name, otp });
+  logActivity({
+    userId: user._id,
+    email: user.email,
+    action: "REGISTER",
+    meta: { role: user.role },
+    req,
+  });
 
   res.status(201).json({
     success: true,
@@ -122,9 +130,18 @@ export const verifyEmailOtp = asyncHandler(async (req, res) => {
   user.isVerified = true;
   user.otpHash = undefined;
   user.otpExpiresAt = undefined;
+  user.loginCount = (user.loginCount || 0) + 1;
+  user.lastLoginAt = new Date();
 
   const session = await issueSession(user, res);
   sendWelcomeEmail({ to: user.email, name: user.name, role: user.role });
+  logActivity({
+    userId: user._id,
+    email: user.email,
+    action: "EMAIL_VERIFIED",
+    meta: { role: user.role },
+    req,
+  });
 
   res.status(200).json({
     success: true,
@@ -169,11 +186,24 @@ export const login = asyncHandler(async (req, res) => {
     "+passwordHash"
   );
   if (!user || !user.passwordHash) {
+    logActivity({
+      email: email.toLowerCase(),
+      action: "LOGIN_FAILED",
+      meta: { reason: "account_not_found" },
+      req,
+    });
     throw new AppError("Invalid email or password", 401);
   }
 
   const isMatch = await bcrypt.compare(password, user.passwordHash);
   if (!isMatch) {
+    logActivity({
+      userId: user._id,
+      email: user.email,
+      action: "LOGIN_FAILED",
+      meta: { reason: "invalid_password" },
+      req,
+    });
     throw new AppError("Invalid email or password", 401);
   }
 
@@ -184,7 +214,16 @@ export const login = asyncHandler(async (req, res) => {
     });
   }
 
+  user.loginCount = (user.loginCount || 0) + 1;
+  user.lastLoginAt = new Date();
   const session = await issueSession(user, res);
+  logActivity({
+    userId: user._id,
+    email: user.email,
+    action: "LOGIN",
+    meta: { role: user.role, provider: "local" },
+    req,
+  });
   res.status(200).json({ success: true, data: session });
 });
 
@@ -235,10 +274,19 @@ export const googleAuth = asyncHandler(async (req, res) => {
     user.isVerified = true;
   }
 
+  user.loginCount = (user.loginCount || 0) + 1;
+  user.lastLoginAt = new Date();
   const session = await issueSession(user, res);
   if (isNewUser) {
     sendWelcomeEmail({ to: user.email, name: user.name, role: user.role });
   }
+  logActivity({
+    userId: user._id,
+    email: user.email,
+    action: "GOOGLE_LOGIN",
+    meta: { role: user.role, isNewUser },
+    req,
+  });
 
   res.status(200).json({ success: true, data: session });
 });
@@ -283,10 +331,18 @@ export const refreshSession = asyncHandler(async (req, res) => {
 export const logout = asyncHandler(async (req, res) => {
   const token = req.cookies?.refreshToken;
   if (token) {
-    await User.updateOne(
+    const existingUser = await User.findOneAndUpdate(
       { refreshTokenHash: hashToken(token) },
       { $unset: { refreshTokenHash: 1 } }
     );
+    if (existingUser) {
+      logActivity({
+        userId: existingUser._id,
+        email: existingUser.email,
+        action: "LOGOUT",
+        req,
+      });
+    }
   }
   res.clearCookie("refreshToken", refreshCookieOptions);
   res.status(200).json({ success: true, message: "Signed out cleanly" });
@@ -338,6 +394,13 @@ export const resetPassword = asyncHandler(async (req, res) => {
   user.resetPasswordExpiresAt = undefined;
   user.refreshTokenHash = undefined; // force fresh login on all sessions
   await user.save();
+
+  logActivity({
+    userId: user._id,
+    email: user.email,
+    action: "PASSWORD_RESET",
+    req,
+  });
 
   res.clearCookie("refreshToken", refreshCookieOptions);
   res.status(200).json({

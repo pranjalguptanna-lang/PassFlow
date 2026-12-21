@@ -11,11 +11,13 @@ export default function FloatingPillNav() {
   const { isLight, setTheme } = useTheme();
 
   const isOrganizer = user?.role === "ORGANIZER" || user?.role === "ADMIN";
+  const isAdmin = user?.role === "ADMIN";
 
   const navLinks = [
     { label: "Explore", to: "/explore" },
     ...(isAuthenticated ? [{ label: "My Passes", to: "/passes" }] : []),
     ...(isOrganizer ? [{ label: "Studio", to: "/organizer/studio" }] : []),
+    ...(isAdmin ? [{ label: "Admin", to: "/studio" }] : []),
     ...(isAuthenticated ? [{ label: "Dashboard", to: "/dashboard" }] : []),
   ];
 

@@ -48,6 +48,15 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    loginCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    lastLoginAt: {
+      type: Date,
+      default: null,
+    },
     otpHash: { type: String, select: false },
     otpExpiresAt: { type: Date, select: false },
     otpLastSentAt: { type: Date, select: false },

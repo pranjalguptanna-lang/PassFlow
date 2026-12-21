@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { z } from "zod";
 import { Event } from "../models/Event.js";
 import { AppError, asyncHandler } from "../utils/AppError.js";
+import { logActivity } from "../services/activityService.js";
 
 const tierInputSchema = z.object({
   name: z.string().trim().min(2, "Tier name is required").max(60),
@@ -69,6 +70,14 @@ export const createEvent = asyncHandler(async (req, res) => {
     ...payload,
     organizer: req.user._id,
     slug: buildUniqueSlug(payload.title),
+  });
+
+  logActivity({
+    userId: req.user._id,
+    email: req.user.email,
+    action: "EVENT_CREATED",
+    meta: { eventId: event._id, title: event.title, category: event.category },
+    req,
   });
 
   res.status(201).json({

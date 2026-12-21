@@ -6,6 +6,7 @@ import { Event } from "../models/Event.js";
 import { PromoCode } from "../models/PromoCode.js";
 import { AppError, asyncHandler } from "../utils/AppError.js";
 import { calculateDiscount } from "./promoController.js";
+import { logActivity } from "../services/activityService.js";
 
 const HOLD_DURATION_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -138,6 +139,19 @@ export const createBookingHold = asyncHandler(async (req, res) => {
     "event",
     "title slug venue startDate endDate bannerUrl"
   );
+
+  logActivity({
+    userId: req.user._id,
+    email: req.user.email,
+    action: "BOOKING_HOLD",
+    meta: {
+      bookingCode: createdBooking.bookingCode,
+      eventTitle: populated?.event?.title || "",
+      quantity: createdBooking.quantity,
+      totalAmount: createdBooking.totalAmount,
+    },
+    req,
+  });
 
   res.status(201).json({
     success: true,

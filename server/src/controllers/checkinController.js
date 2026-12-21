@@ -3,6 +3,7 @@ import { Event } from "../models/Event.js";
 import { TicketPass } from "../models/TicketPass.js";
 import { AppError, asyncHandler } from "../utils/AppError.js";
 import { verifyQrToken } from "../utils/qrSecurity.js";
+import { logActivity } from "../services/activityService.js";
 
 const scanSchema = z
   .object({
@@ -88,6 +89,19 @@ export const scanTicketPass = asyncHandler(async (req, res) => {
   ).populate("checkedInBy", "name");
 
   if (admittedPass) {
+    logActivity({
+      userId: req.user._id,
+      email: req.user.email,
+      action: "PASS_CHECKED_IN",
+      meta: {
+        passCode: admittedPass.passCode,
+        eventTitle: event.title,
+        attendeeName: admittedPass.attendeeName,
+        tierName: admittedPass.tierName,
+      },
+      req,
+    });
+
     return res.status(200).json({
       success: true,
       verdict: "ADMITTED",
